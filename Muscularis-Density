@@ -1,0 +1,271 @@
+
+# ==========================================
+# 1. INSTALL AND LOAD PACKAGES
+# ==========================================
+
+# Run installation only once
+# install.packages("ggplot2")
+# install.packages("lme4")
+# install.packages("lmerTest")  
+# install.packages("ggrepel")
+
+
+
+library(ggplot2)
+library(lme4)
+library(lmerTest)
+
+
+# ==========================================
+# 2. CREATE DATASET
+# ==========================================
+
+snake_data <- data.frame(
+
+  Snake_ID = rep(c(
+    "BOCO019F", "NF050F", "PIRU002F",
+    "DITY002F", "AHNA003F", "PAOB003F",
+    "LATR001F", "BUCA001F", "PSCO001F",
+    "DEJA001F", "LAFU006F", "MECR001F",
+    "BOAL001F", "CRHO002F", "PIME001F"
+  ), each = 4),
+
+  Anatomical_Region = rep(c(
+    "Dorsal",
+    "Ventral",
+    "Left Lateral",
+    "Right Lateral"
+  ), times = 15),
+
+  SVL = rep(c(
+    1415, 592, 1404, 903, 796,
+    990, 802, 957, 1322, 1665,
+    952, 1133, 1164, 733, 144.1
+  ), each = 4),
+
+  Muscularis_Density = c(
+
+    # BOCO019F
+    71.80, 78.14, 66.78, 81.58,
+
+    # NF050F
+    89.00, 68.85, 89.65, 81.34,
+
+    # PIRU002F
+    61.84, 60.37, 75.26, 65.08,
+
+    # DITY002F
+    21.54, 76.62, 42.99, 37.61,
+
+    # AHNA003F
+    83.99, 73.55, 88.86, 68.02,
+
+    # PAOB003F
+    58.97, 51.10, 64.34, 51.58,
+
+    # LATR001F
+    80.40, 67.82, 68.21, 73.22,
+
+    # BUCA001F
+    71.86, 55.52, 61.68, 74.57,
+
+    # PSCO001F
+    61.12, 83.86, 75.04, 73.19,
+
+    # DEJA001F
+    74.51, 74.12, 84.07, 78.15,
+
+    # LAFU006F
+    63.46, 33.85, 46.47, 25.90,
+
+    # MECR001F
+    78.94, 74.95, 77.12, 68.82,
+
+    # BOAL001F
+    58.72, 48.41, 43.50, 21.08,
+
+    # CRHO002F
+    65.92, 57.70, 60.95, 67.82,
+
+    # PIME001F
+    60.37, 75.30, 62.99, 69.31
+  )
+)
+
+
+# ==========================================
+# 3. SET FACTOR ORDER
+# ==========================================
+
+snake_data$Snake_ID <- factor(
+  snake_data$Snake_ID,
+  levels = c(
+    "BOCO019F", "NF050F", "PIRU002F",
+    "DITY002F", "AHNA003F", "PAOB003F",
+    "LATR001F", "BUCA001F", "PSCO001F",
+    "DEJA001F", "LAFU006F", "MECR001F",
+    "BOAL001F", "CRHO002F", "PIME001F"
+  )
+)
+
+snake_data$Anatomical_Region <- factor(
+  snake_data$Anatomical_Region,
+  levels = c(
+    "Dorsal",
+    "Ventral",
+    "Left Lateral",
+    "Right Lateral"
+  )
+)
+
+
+# ==========================================
+# 4. MIXED-EFFECTS MODEL
+# ACCOUNTING FOR SNAKE SIZE (SVL)
+# ==========================================
+
+density_model <- lmer(
+  Muscularis_Density ~ SVL + Anatomical_Region +
+    (1 | Snake_ID),
+  data = snake_data,
+  REML = TRUE
+)
+
+
+# Display model results
+summary(density_model)
+
+# Test model effects
+anova(density_model)
+
+
+# ==========================================
+# 5. ADJUST DENSITY FOR SVL
+# ==========================================
+
+# Calculate average SVL
+mean_SVL <- mean(snake_data$SVL)
+
+# Extract SVL regression coefficient
+SVL_slope <- fixef(density_model)["SVL"]
+
+# Adjust density to average SVL
+snake_data$Adjusted_Density <-
+  snake_data$Muscularis_Density -
+  SVL_slope * (snake_data$SVL - mean_SVL)
+
+
+
+# ==========================================
+# 6. RAINCLOUD PLOT WITH SNAKE 
+# ==========================================
+
+raincloud_plot <- ggplot(
+  snake_data,
+  aes(
+    x = Anatomical_Region,
+    y = Adjusted_Density,
+    fill = Anatomical_Region
+  )
+) +
+
+  # Distribution (cloud)
+  geom_violin(
+    trim = FALSE,
+    alpha = 0.35,
+    color = "black",
+    width = 0.85
+  ) +
+
+  # Individual measurements (rain)
+  geom_jitter(
+    aes(color = Anatomical_Region),
+    width = 0.08,
+    height = 0,
+    size = 2.5,
+    alpha = 0.8
+  ) +
+
+
+  # Median and interquartile range
+  geom_boxplot(
+    width = 0.13,
+    fill = "white",
+    color = "black",
+    outlier.shape = NA,
+    alpha = 0.9
+  ) +
+
+  # Colours
+  scale_fill_manual(
+    values = c(
+      "Dorsal" = "#4472C4",
+      "Ventral" = "#ED7D31",
+      "Left Lateral" = "#70AD47",
+      "Right Lateral" = "#A5A5A5"
+    )
+  ) +
+
+  scale_color_manual(
+    values = c(
+      "Dorsal" = "#2F5597",
+      "Ventral" = "#C55A11",
+      "Left Lateral" = "#548235",
+      "Right Lateral" = "#737373"
+    )
+  ) +
+
+  labs(
+   
+    x = "Anatomical Region",
+    y = "Muscularis Density (%)"
+  ) +
+
+  theme_classic() +
+
+  theme(
+    plot.title = element_text(
+      hjust = 0.5,
+      face = "bold",
+      size = 14
+    ),
+    plot.subtitle = element_text(
+      hjust = 0.5,
+      size = 11
+    ),
+    axis.title = element_text(size = 12),
+    axis.text = element_text(size = 10),
+    legend.position = "none"
+  )
+
+Muscularis# Display graph
+print(raincloud_plot)
+
+
+# Save high-resolution graph
+ggsave(
+  filename = "SVL_Adjusted_Muscularis_Density_Labelled.png",
+  plot = raincloud_plot,
+  width = 14,
+  height = 9,
+  dpi = 300
+)
+
+# ==========================================
+# 7. DISPLAY FINAL RAINCLOUD PLOT
+# ==========================================
+
+print(raincloud_plot)
+
+
+# ==========================================
+# 8. SAVE HIGH-RESOLUTION GRAPH
+# ==========================================
+
+ggsave(
+  filename = "SVL_Adjusted_Muscularis_Density_Raincloud.png",
+  plot = raincloud_plot,
+  width = 10,
+  height = 7,
+  dpi = 300
+)
