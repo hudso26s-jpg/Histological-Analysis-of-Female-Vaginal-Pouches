@@ -1,0 +1,582 @@
+
+# ============================================================
+# MUSCULARIS THICKNESS ANALYSIS
+# 15 SNAKES, 4 ANATOMICAL REGIONS, 3 TECHNICAL MEASUREMENTS
+# ============================================================
+
+# 1. LOAD PACKAGES
+
+library(tidyverse)
+library(lme4)
+library(lmerTest)
+library(emmeans)
+
+# ============================================================
+# 2. ENTER DATA
+# ============================================================
+
+# ============================================================
+# 2. ENTER DATA
+# ============================================================
+
+# ============================================================
+# 2. ENTER UPDATED MUSCULARIS THICKNESS DATA
+# 15 SNAKES, 4 ANATOMICAL REGIONS, 3 TECHNICAL MEASUREMENTS
+# ============================================================
+
+muscularis_data <- tribble(
+  ~Snake_ID, ~Anatomical_Region, ~SVL, ~Muscularis_Thickness,
+
+  # BOCO019F
+  "BOCO019F", "Left Lateral", 1415, 0.366815,
+  "BOCO019F", "Left Lateral", 1415, 0.424305,
+  "BOCO019F", "Left Lateral", 1415, 0.419170,
+  "BOCO019F", "Right Lateral", 1415, 0.656951,
+  "BOCO019F", "Right Lateral", 1415, 0.637554,
+  "BOCO019F", "Right Lateral", 1415, 0.729595,
+  "BOCO019F", "Cranial", 1415, 0.959284,
+  "BOCO019F", "Cranial", 1415, 0.961950,
+  "BOCO019F", "Cranial", 1415, 0.965813,
+  "BOCO019F", "Caudal", 1415, 0.853719,
+  "BOCO019F", "Caudal", 1415, 0.784441,
+  "BOCO019F", "Caudal", 1415, 0.746392,
+
+  # NF050F
+  "NF050F", "Left Lateral", 592, 1.129261,
+  "NF050F", "Left Lateral", 592, 1.135661,
+  "NF050F", "Left Lateral", 592, 1.132391,
+  "NF050F", "Right Lateral", 592, 1.038288,
+  "NF050F", "Right Lateral", 592, 1.040253,
+  "NF050F", "Right Lateral", 592, 1.036889,
+  "NF050F", "Cranial", 592, 1.527288,
+  "NF050F", "Cranial", 592, 1.533573,
+  "NF050F", "Cranial", 592, 1.537777,
+  "NF050F", "Caudal", 592, 1.1110634,
+  "NF050F", "Caudal", 592, 1.098889,
+  "NF050F", "Caudal", 592, 1.113709,
+
+  # PIRU002F
+  "PIRU002F", "Left Lateral", 1404, 1.068894,
+  "PIRU002F", "Left Lateral", 1404, 1.058120,
+  "PIRU002F", "Left Lateral", 1404, 1.063906,
+  "PIRU002F", "Right Lateral", 1404, 1.01006,
+  "PIRU002F", "Right Lateral", 1404, 1.008671,
+  "PIRU002F", "Right Lateral", 1404, 1.006274,
+  "PIRU002F", "Cranial", 1404, 1.033367,
+  "PIRU002F", "Cranial", 1404, 1.029186,
+  "PIRU002F", "Cranial", 1404, 1.037533,
+  "PIRU002F", "Caudal", 1404, 1.362602,
+  "PIRU002F", "Caudal", 1404, 1.366895,
+  "PIRU002F", "Caudal", 1404, 1.356768,
+
+# PIME001F
+  "PIME001F", "Left Lateral", 144.1, 0.733381,
+  "PIME001F", "Left Lateral", 144.1, 0.826159,
+  "PIME001F", "Left Lateral", 144.1, 0.795967,
+  "PIME001F", "Right Lateral", 144.1, 1.807293,
+  "PIME001F", "Right Lateral", 144.1, 1.726545,
+  "PIME001F", "Right Lateral", 144.1, 1.824948,
+  "PIME001F", "Cranial", 144.1, 1.968860,
+  "PIME001F", "Cranial", 144.1, 1.979184,
+  "PIME001F", "Cranial", 144.1, 1.970887,
+  "PIME001F", "Caudal", 144.1, 1.008017,
+  "PIME001F", "Caudal", 144.1, 0.988984,
+  "PIME001F", "Caudal", 144.1, 1.064100 
+  
+  # DITY002F
+  "DITY002F", "Left Lateral", 903, 1.475278,
+  "DITY002F", "Left Lateral", 903, 1.476019,
+  "DITY002F", "Left Lateral", 903, 1.349244,
+  "DITY002F", "Right Lateral", 903, 1.256407,
+  "DITY002F", "Right Lateral", 903, 1.296503,
+  "DITY002F", "Right Lateral", 903, 1.219791,
+  "DITY002F", "Cranial", 903, 0.824390,
+  "DITY002F", "Cranial", 903, 0.902833,
+  "DITY002F", "Cranial", 903, 0.820011,
+  "DITY002F", "Caudal", 903, 1.229724,
+  "DITY002F", "Caudal", 903, 1.128205,
+  "DITY002F", "Caudal", 903, 1.002906,
+
+  # AHNA003F
+  "AHNA003F", "Left Lateral", 796, 0.530972,
+  "AHNA003F", "Left Lateral", 796, 0.518767,
+  "AHNA003F", "Left Lateral", 796, 0.572977,
+  "AHNA003F", "Right Lateral", 796, 0.351584,
+  "AHNA003F", "Right Lateral", 796, 0.345168,
+  "AHNA003F", "Right Lateral", 796, 0.308249,
+  "AHNA003F", "Cranial", 796, 0.350558,
+  "AHNA003F", "Cranial", 796, 0.304402,
+  "AHNA003F", "Cranial", 796, 0.345362,
+  "AHNA003F", "Caudal", 796, 0.465405,
+  "AHNA003F", "Caudal", 796, 0.445254,
+  "AHNA003F", "Caudal", 796, 0.500629,
+
+  # PAOB003F
+  "PAOB003F", "Left Lateral", 990, 1.191324,
+  "PAOB003F", "Left Lateral", 990, 1.195278,
+  "PAOB003F", "Left Lateral", 990, 1.203967,
+  "PAOB003F", "Right Lateral", 990, 1.003903,
+  "PAOB003F", "Right Lateral", 990, 0.868952,
+  "PAOB003F", "Right Lateral", 990, 0.905819,
+  "PAOB003F", "Cranial", 990, 0.525611,
+  "PAOB003F", "Cranial", 990, 0.540001,
+  "PAOB003F", "Cranial", 990, 0.517883,
+  "PAOB003F", "Caudal", 990, 0.472765,
+  "PAOB003F", "Caudal", 990, 0.501638,
+  "PAOB003F", "Caudal", 990, 0.622307,
+
+  # LATR001F
+  "LATR001F", "Left Lateral", 802, 0.846777,
+  "LATR001F", "Left Lateral", 802, 0.912586,
+  "LATR001F", "Left Lateral", 802, 0.852134,
+  "LATR001F", "Right Lateral", 802, 0.983369,
+  "LATR001F", "Right Lateral", 802, 1.188551,
+  "LATR001F", "Right Lateral", 802, 1.025933,
+  "LATR001F", "Cranial", 802, 0.968425,
+  "LATR001F", "Cranial", 802, 1.008368,
+  "LATR001F", "Cranial", 802, 1.008471,
+  "LATR001F", "Caudal", 802, 0.468792,
+  "LATR001F", "Caudal", 802, 0.645847,
+  "LATR001F", "Caudal", 802, 0.683384,
+
+  # BUCA001F
+  "BUCA001F", "Left Lateral", 957, 0.379613,
+  "BUCA001F", "Left Lateral", 957, 0.411467,
+  "BUCA001F", "Left Lateral", 957, 0.430520,
+  "BUCA001F", "Right Lateral", 957, 0.494167,
+  "BUCA001F", "Right Lateral", 957, 0.505817,
+  "BUCA001F", "Right Lateral", 957, 0.463849,
+  "BUCA001F", "Cranial", 957, 0.570944,
+  "BUCA001F", "Cranial", 957, 0.620767,
+  "BUCA001F", "Cranial", 957, 0.575306,
+  "BUCA001F", "Caudal", 957, 1.481303,
+  "BUCA001F", "Caudal", 957, 1.417918,
+  "BUCA001F", "Caudal", 957, 1.488143,
+
+  # PSCO001F
+  "PSCO001F", "Left Lateral", 1322, 0.851510,
+  "PSCO001F", "Left Lateral", 1322, 0.860525,
+  "PSCO001F", "Left Lateral", 1322, 0.856450,
+  "PSCO001F", "Right Lateral", 1322, 0.651471,
+  "PSCO001F", "Right Lateral", 1322, 0.675289,
+  "PSCO001F", "Right Lateral", 1322, 0.823528,
+  "PSCO001F", "Cranial", 1322, 0.929487,
+  "PSCO001F", "Cranial", 1322, 0.925211,
+  "PSCO001F", "Cranial", 1322, 0.892251,
+  "PSCO001F", "Caudal", 1322, 0.612883,
+  "PSCO001F", "Caudal", 1322, 0.582440,
+  "PSCO001F", "Caudal", 1322, 0.586102,
+
+  # DEJA001F
+  "DEJA001F", "Left Lateral", 1665, 1.142153,
+  "DEJA001F", "Left Lateral", 1665, 0.969052,
+  "DEJA001F", "Left Lateral", 1665, 0.910152,
+  "DEJA001F", "Right Lateral", 1665, 0.859619,
+  "DEJA001F", "Right Lateral", 1665, 0.748018,
+  "DEJA001F", "Right Lateral", 1665, 0.795004,
+  "DEJA001F", "Cranial", 1665, 1.989992,
+  "DEJA001F", "Cranial", 1665, 1.974297,
+  "DEJA001F", "Cranial", 1665, 1.864848,
+  "DEJA001F", "Caudal", 1665, 0.836520,
+  "DEJA001F", "Caudal", 1665, 0.860318,
+  "DEJA001F", "Caudal", 1665, 0.974403,
+
+  # LAFU006F
+  "LAFU006F", "Left Lateral", 952, 0.207937,
+  "LAFU006F", "Left Lateral", 952, 0.288795,
+  "LAFU006F", "Left Lateral", 952, 0.266675,
+  "LAFU006F", "Right Lateral", 952, 0.538000,
+  "LAFU006F", "Right Lateral", 952, 0.601171,
+  "LAFU006F", "Right Lateral", 952, 0.542787,
+  "LAFU006F", "Cranial", 952, 0.535672,
+  "LAFU006F", "Cranial", 952, 0.555684,
+  "LAFU006F", "Cranial", 952, 0.551277,
+  "LAFU006F", "Caudal", 952, 0.534914,
+  "LAFU006F", "Caudal", 952, 0.500161,
+  "LAFU006F", "Caudal", 952, 0.557014,
+
+  # MECR001F
+  "MECR001F", "Left Lateral", 1133, 1.052510,
+  "MECR001F", "Left Lateral", 1133, 1.038863,
+  "MECR001F", "Left Lateral", 1133, 1.041933,
+  "MECR001F", "Right Lateral", 1133, 1.825000,
+  "MECR001F", "Right Lateral", 1133, 1.834015,
+  "MECR001F", "Right Lateral", 1133, 1.669186,
+  "MECR001F", "Cranial", 1133, 2.482792,
+  "MECR001F", "Cranial", 1133, 2.381250,
+  "MECR001F", "Cranial", 1133, 2.501531,
+  "MECR001F", "Caudal", 1133, 0.338944,
+  "MECR001F", "Caudal", 1133, 0.395334,
+  "MECR001F", "Caudal", 1133, 0.419100,
+
+  # BOAL001F
+  "BOAL001F", "Left Lateral", 1164, 0.568353,
+  "BOAL001F", "Left Lateral", 1164, 0.575109,
+  "BOAL001F", "Left Lateral", 1164, 0.573738,
+  "BOAL001F", "Right Lateral", 1164, 0.381608,
+  "BOAL001F", "Right Lateral", 1164, 0.404167,
+  "BOAL001F", "Right Lateral", 1164, 0.389622,
+  "BOAL001F", "Cranial", 1164, 0.726722,
+  "BOAL001F", "Cranial", 1164, 0.784798,
+  "BOAL001F", "Cranial", 1164, 0.718859,
+  "BOAL001F", "Caudal", 1164, 0.369596,
+  "BOAL001F", "Caudal", 1164, 0.373202,
+  "BOAL001F", "Caudal", 1164, 0.370485,
+
+  # CRHO002F
+  "CRHO002F", "Left Lateral", 733, 0.437817,
+  "CRHO002F", "Left Lateral", 733, 0.541105,
+  "CRHO002F", "Left Lateral", 733, 0.410591,
+  "CRHO002F", "Right Lateral", 733, 0.492795,
+  "CRHO002F", "Right Lateral", 733, 0.460002,
+  "CRHO002F", "Right Lateral", 733, 0.424699,
+  "CRHO002F", "Cranial", 733, 0.651973,
+  "CRHO002F", "Cranial", 733, 0.648850,
+  "CRHO002F", "Cranial", 733, 0.615585,
+  "CRHO002F", "Caudal", 733, 0.651577,
+  "CRHO002F", "Caudal", 733, 0.603466,
+  "CRHO002F", "Caudal", 733, 0.604569,
+
+  
+
+)
+
+# Set factor order
+
+region_order <- c(
+  "Left Lateral",
+  "Right Lateral",
+  "Cranial",
+  "Caudal"
+)
+
+snake_order <- unique(muscularis_data$Snake_ID)
+
+muscularis_data <- muscularis_data %>%
+  mutate(
+    Snake_ID = factor(Snake_ID, levels = snake_order),
+    Anatomical_Region = factor(
+      Anatomical_Region,
+      levels = region_order
+    )
+  )
+
+# ============================================================
+# 3. CALCULATE MEAN, SD, AND SE FOR EACH SNAKE AND REGION
+# ============================================================
+
+snake_summary <- muscularis_data %>%
+  group_by(Snake_ID, Anatomical_Region) %>%
+  summarise(
+    SVL = first(SVL),
+    Mean = mean(Muscularis_Thickness, na.rm = TRUE),
+    SD = sd(Muscularis_Thickness, na.rm = TRUE),
+    SE = SD / sqrt(sum(!is.na(Muscularis_Thickness))),
+    N = sum(!is.na(Muscularis_Thickness)),
+    .groups = "drop"
+  )
+
+print(snake_summary)
+
+# ============================================================
+# 4. LINEAR MIXED-EFFECTS MODEL
+# ============================================================
+
+# Three technical measurements are averaged within each
+# snake and anatomical region. The snake is the biological unit.
+
+model <- lmer(
+  Mean ~ SVL + Anatomical_Region + (1 | Snake_ID),
+  data = snake_summary
+)
+
+summary(model)
+anova(model)
+
+# ============================================================
+# 5. CALCULATE SVL-ADJUSTED MEANS
+# ============================================================
+
+mean_SVL <- mean(snake_summary$SVL)
+
+SVL_slope <- fixef(model)["SVL"]
+
+snake_summary$Adjusted_Mean <-
+  snake_summary$Mean -
+  SVL_slope * (snake_summary$SVL - mean_SVL)
+
+# ============================================================
+# 6. ONE CONTINUOUS BAR GRAPH: ALL 15 SNAKES
+# ============================================================
+
+# Each snake appears once on the x-axis.
+# Four side-by-side bars represent anatomical regions.
+# Error bars represent +/- 1 SD of the 3 technical measurements.
+
+bar_dodge <- position_dodge(width = 0.85)
+
+snake_bar_graph <- ggplot(
+  snake_summary,
+  aes(
+    x = Snake_ID,
+    y = Mean,
+    fill = Anatomical_Region,
+    group = Anatomical_Region
+  )
+) +
+  geom_col(
+    position = bar_dodge,
+    width = 0.78,
+    color = "black",
+    linewidth = 0.25
+  ) +
+  geom_errorbar(
+    aes(
+      ymin = Mean - SD,
+      ymax = Mean + SD
+    ),
+    position = bar_dodge,
+    width = 0.16,
+    linewidth = 0.4,
+    color = "black"
+  ) +
+  scale_x_discrete(
+    limits = snake_order,
+    drop = FALSE
+  ) +
+  scale_fill_manual(
+    values = c(
+      "Left Lateral" = "#4472C4",
+      "Right Lateral" = "#70AD47",
+      "Cranial" = "#ED7D31",
+      "Caudal" = "#A5A5A5"
+    ),
+    breaks = region_order,
+    drop = FALSE
+  ) +
+  labs(
+    x = "Individual Snake",
+    y = "Mean Muscularis Thickness (mm)",
+    fill = "Anatomical Region"
+  ) +
+  theme_classic() +
+  theme(
+    plot.title = element_text(
+      hjust = 0.5,
+      face = "bold",
+      size = 14
+    ),
+    plot.subtitle = element_text(
+      hjust = 0.5,
+      size = 10
+    ),
+    axis.text.x = element_text(
+      angle = 55,
+      hjust = 1,
+      vjust = 1,
+      size = 9
+    ),
+    axis.text.y = element_text(size = 9),
+    axis.title = element_text(size = 11),
+    legend.position = "bottom",
+    legend.title = element_text(face = "bold")
+  )
+
+print(snake_bar_graph)
+
+# Save graph
+
+ggsave(
+  filename = "All_15_Snakes_Muscularis_Thickness_Bar_Graph.png",
+  plot = snake_bar_graph,
+  width = 22,
+  height = 9,
+  dpi = 300,
+  limitsize = FALSE
+)
+
+# ============================================================
+# 7. MODEL-ESTIMATED ANATOMICAL REGION MEANS
+# WITH 95% CONFIDENCE INTERVALS
+# ============================================================
+
+region_means <- emmeans(
+  model,
+  ~ Anatomical_Region,
+  at = list(SVL = mean_SVL)
+)
+
+region_CI <- as.data.frame(
+  confint(region_means, level = 0.95)
+)
+
+print(region_CI)
+
+# ============================================================
+# 8. TUKEY-ADJUSTED PAIRWISE COMPARISONS
+# ============================================================
+
+region_comparisons <- pairs(
+  region_means,
+  adjust = "tukey"
+)
+
+print(region_comparisons)
+
+print(confint(region_comparisons))
+# ============================================================
+# 9. INDIVIDUAL SNAKE COMPARISON
+# MUSCULARIS THICKNESS
+# ============================================================
+
+# Compare muscularis thickness between individual snakes,
+# accounting for SVL and anatomical region.
+
+snake_model <- lm(
+  Mean ~ SVL + Anatomical_Region + Snake_ID,
+  data = snake_summary
+)
+
+# ============================================================
+# 10. OVERALL ANOVA: DIFFERENCES BETWEEN SNAKES
+# ============================================================
+
+snake_anova <- drop1(
+  snake_model,
+  test = "F"
+)
+
+print(snake_anova)
+
+# Extract overall p-value for Snake_ID
+
+snake_overall_p <- snake_anova["Snake_ID", "Pr(>F)"]
+
+cat(
+  "\nOVERALL MUSCULARIS THICKNESS DIFFERENCE BETWEEN SNAKES\n"
+)
+
+cat(
+  "F-test p-value:",
+  format.pval(snake_overall_p, digits = 5),
+  "\n"
+)
+
+# ============================================================
+# 11. ADJUSTED MEAN MUSCULARIS THICKNESS FOR EACH SNAKE
+# ============================================================
+
+muscularis_snake_means <- emmeans(
+  snake_model,
+  ~ Snake_ID,
+  at = list(SVL = mean_SVL)
+)
+
+print(muscularis_snake_means)
+
+# 95% CONFIDENCE INTERVALS
+
+muscularis_snake_CI <- confint(
+  muscularis_snake_means
+)
+
+print(muscularis_snake_CI)
+
+# ============================================================
+# 12. TUKEY PAIRWISE COMPARISONS BETWEEN SNAKES
+# ============================================================
+
+muscularis_snake_comparisons <- pairs(
+  muscularis_snake_means,
+  adjust = "tukey"
+)
+
+# Convert results into a data frame
+
+muscularis_snake_results <- as.data.frame(
+  summary(muscularis_snake_comparisons)
+)
+
+# Display all pairwise comparisons and p-values
+
+cat("\nALL PAIRWISE MUSCULARIS THICKNESS COMPARISONS:\n")
+
+print(
+  muscularis_snake_results,
+  row.names = FALSE
+)
+
+# ============================================================
+# 13. IDENTIFY SIGNIFICANT DIFFERENCES BETWEEN SNAKES
+# ============================================================
+
+significant_muscularis_snakes <- muscularis_snake_results %>%
+  filter(p.value < 0.05)
+
+cat("\nSIGNIFICANT MUSCULARIS THICKNESS DIFFERENCES (p < 0.05):\n")
+
+if (nrow(significant_muscularis_snakes) > 0) {
+
+  print(significant_muscularis_snakes)
+
+} else {
+
+  cat(
+    "No statistically significant pairwise differences ",
+    "between individual snakes were detected.\n"
+  )
+
+}
+
+# ============================================================
+# 14. EXPORT MUSCULARIS THICKNESS RESULTS
+# ============================================================
+
+write.csv(
+  as.data.frame(muscularis_snake_means),
+  "Muscularis_Thickness_Individual_Snake_Means.csv",
+  row.names = FALSE
+)
+
+write.csv(
+  muscularis_snake_results,
+  "Muscularis_Thickness_Individual_Snake_Pairwise.csv",
+  row.names = FALSE
+)
+
+write.csv(
+  significant_muscularis_snakes,
+  "Muscularis_Thickness_Significant_Snake_Differences.csv",
+  row.names = FALSE
+)
+
+# ============================================================
+# 15. COMPLETION MESSAGE
+# ============================================================
+
+cat(
+  "\nMUSCULARIS THICKNESS ANALYSIS COMPLETE!\n",
+  "Individual snake comparisons completed.\n",
+  "Overall ANOVA p-value calculated.\n",
+  "Tukey pairwise p-values exported.\n"
+)
+# ============================================================
+# 16. SAVE SUMMARY TABLES
+# ============================================================
+
+write.csv(
+  snake_summary,
+  "Individual_Snake_Muscularis_Thickness_SD_SE.csv",
+  row.names = FALSE
+)
+
+write.csv(
+  region_CI,
+  "SVL_Adjusted_Muscularis_Region_Marginal_Means_95CI.csv",
+  row.names = FALSE
+)
+
+cat(
+  "Muscularis thickness analysis complete. ",
+  "The bar graph and summary tables have been saved.\n"
+)
