@@ -45,9 +45,9 @@ lamina_data <- tribble(
   "NF050F", "Cranial", 592, 1.18211,
   "NF050F", "Cranial", 592, 1.33571,
   "NF050F", "Cranial", 592, 1.5692,
-  "NF050F", "Caudal", 592, 1.33571,
-  "NF050F", "Caudal", 592, 1.32273,
-  "NF050F", "Caudal", 592, 2.20541,
+  "NF050F", "Caudal", 592, 2.780450,
+  "NF050F", "Caudal", 592, 2.765361,
+  "NF050F", "Caudal", 592, 2.776701,
 
   # PIRU002F
 
@@ -64,11 +64,26 @@ lamina_data <- tribble(
   "PIRU002F", "Caudal", 1404, 1.680319,
   "PIRU002F", "Caudal", 1404, 1.414214,
 
+  # PIME001F
+
+  "PIME001F", "Left Lateral", 144.1, 3.63954,
+  "PIME001F", "Left Lateral", 144.1, 3.62423,
+  "PIME001F", "Left Lateral", 144.1, 3.642506,
+  "PIME001F", "Right Lateral", 144.1, 3.052393,
+  "PIME001F", "Right Lateral", 144.1, 3.108391,
+  "PIME001F", "Right Lateral", 144.1, 2.990311,
+  "PIME001F", "Cranial", 144.1, 2.135567,
+  "PIME001F", "Cranial", 144.1, 2.089501,
+  "PIME001F", "Cranial", 144.1, 2.134741,
+  "PIME001F", "Caudal", 144.1, 1.8862,
+  "PIME001F", "Caudal", 144.1, 1.658904,
+  "PIME001F", "Caudal", 144.1, 1.886447 
+  
   # DITY002F
 
-  "DITY002F", "Left Lateral", 903, 2.866656,
-  "DITY002F", "Left Lateral", 903, 2.924072,
-  "DITY002F", "Left Lateral", 903, 2.07723,
+  "DITY002F", "Left Lateral", 903, 2.859469,
+  "DITY002F", "Left Lateral", 903, 2.841758,
+  "DITY002F", "Left Lateral", 903, 2.853969,
   "DITY002F", "Right Lateral", 903, 2.258798,
   "DITY002F", "Right Lateral", 903, 2.163178,
   "DITY002F", "Right Lateral", 903, 2.314121,
@@ -111,12 +126,12 @@ lamina_data <- tribble(
 
   # LATR001F
 
-  "LATR001F", "Left Lateral", 802, 0.93902,
-  "LATR001F", "Left Lateral", 802, 1.403678,
-  "LATR001F", "Left Lateral", 802, 1.446791,
-  "LATR001F", "Right Lateral", 802, 1.147612,
-  "LATR001F", "Right Lateral", 802, 1.553222,
-  "LATR001F", "Right Lateral", 802, 0.994064,
+  "LATR001F", "Left Lateral", 802, 1.510924,
+  "LATR001F", "Left Lateral", 802, 1.521199,
+  "LATR001F", "Left Lateral", 802, 1.525205,
+  "LATR001F", "Right Lateral", 802, 1.586231,
+  "LATR001F", "Right Lateral", 802, 1.595786,
+  "LATR001F", "Right Lateral", 802,1.588567,
   "LATR001F", "Cranial", 802, 1.376615,
   "LATR001F", "Cranial", 802, 1.325419,
   "LATR001F", "Cranial", 802, 1.359585,
@@ -144,9 +159,9 @@ lamina_data <- tribble(
   "PSCO001F", "Left Lateral", 1322, 1.844809,
   "PSCO001F", "Left Lateral", 1322, 1.877212,
   "PSCO001F", "Left Lateral", 1322, 1.855103,
-  "PSCO001F", "Right Lateral", 1322, 1.533792,
-  "PSCO001F", "Right Lateral", 1322, 2.04796,
-  "PSCO001F", "Right Lateral", 1322, 2.057541,
+  "PSCO001F", "Right Lateral", 1322, 2.565547,
+  "PSCO001F", "Right Lateral", 1322, 2.591588,
+  "PSCO001F", "Right Lateral", 1322, 2.572572,
   "PSCO001F", "Cranial", 1322, 2.037586,
   "PSCO001F", "Cranial", 1322, 2.038535,
   "PSCO001F", "Cranial", 1322, 2.065108,
@@ -162,9 +177,9 @@ lamina_data <- tribble(
   "DEJA001F", "Right Lateral", 1665, 2.417949,
   "DEJA001F", "Right Lateral", 1665, 2.484172,
   "DEJA001F", "Right Lateral", 1665, 2.297587,
-  "DEJA001F", "Cranial", 1665, 2.141423,
-  "DEJA001F", "Cranial", 1665, 2.984148,
-  "DEJA001F", "Cranial", 1665, 2.338335,
+  "DEJA001F", "Cranial", 1665, 2.98260,
+  "DEJA001F", "Cranial", 1665, 2.999355,
+  "DEJA001F", "Cranial", 1665, 2.990799,
   "DEJA001F", "Caudal", 1665, 2.794794,
   "DEJA001F", "Caudal", 1665, 2.684868,
   "DEJA001F", "Caudal", 1665, 2.844341,
@@ -229,20 +244,7 @@ lamina_data <- tribble(
   "CRHO002F", "Caudal", 733, 1.05011,
   "CRHO002F", "Caudal", 733, 0.926257,
 
-  # PIME001F
 
-  "PIME001F", "Left Lateral", 144.1, 3.63954,
-  "PIME001F", "Left Lateral", 144.1, 3.62423,
-  "PIME001F", "Left Lateral", 144.1, 3.642506,
-  "PIME001F", "Right Lateral", 144.1, 3.052393,
-  "PIME001F", "Right Lateral", 144.1, 3.108391,
-  "PIME001F", "Right Lateral", 144.1, 2.990311,
-  "PIME001F", "Cranial", 144.1, 2.135567,
-  "PIME001F", "Cranial", 144.1, 2.089501,
-  "PIME001F", "Cranial", 144.1, 2.134741,
-  "PIME001F", "Caudal", 144.1, 1.8862,
-  "PIME001F", "Caudal", 144.1, 1.658904,
-  "PIME001F", "Caudal", 144.1, 1.886447
 
 )
 
@@ -439,9 +441,144 @@ region_comparisons <- pairs(
 print(region_comparisons)
 
 print(confint(region_comparisons))
+# ============================================================
+# 9. INDIVIDUAL SNAKE COMPARISON
+# LAMINA PROPRIA THICKNESS
+# ============================================================
+
+# Compare lamina propria thickness between individual snakes,
+# accounting for SVL and anatomical region.
+
+snake_model <- lm(
+  Mean ~ SVL + Anatomical_Region + Snake_ID,
+  data = snake_summary
+)
 
 # ============================================================
-# 9. SAVE SUMMARY TABLES
+# 10. OVERALL ANOVA: DIFFERENCES BETWEEN SNAKES
+# ============================================================
+
+snake_anova <- drop1(
+  snake_model,
+  test = "F"
+)
+
+print(snake_anova)
+
+# Extract overall p-value for Snake_ID
+
+snake_overall_p <- snake_anova["Snake_ID", "Pr(>F)"]
+
+cat(
+  "\nOVERALL LAMINA PROPRIA THICKNESS DIFFERENCE BETWEEN SNAKES\n"
+)
+
+cat(
+  "F-test p-value:",
+  format.pval(snake_overall_p, digits = 5),
+  "\n"
+)
+
+# ============================================================
+# 11. ADJUSTED MEAN LAMINA PROPRIA THICKNESS FOR EACH SNAKE
+# ============================================================
+
+lamina_propria_snake_means <- emmeans(
+  snake_model,
+  ~ Snake_ID,
+  at = list(SVL = mean_SVL)
+)
+
+print(lamina_propria_snake_means)
+
+# 95% CONFIDENCE INTERVALS
+
+lamina_propria_snake_CI <- confint(
+  lamina_propria_snake_means
+)
+
+print(lamina_propria_snake_CI)
+
+# ============================================================
+# 12. TUKEY PAIRWISE COMPARISONS BETWEEN SNAKES
+# ============================================================
+
+lamina_propria_snake_comparisons <- pairs(
+  lamina_propria_snake_means,
+  adjust = "tukey"
+)
+
+# Convert results into a data frame
+
+lamina_propria_snake_results <- as.data.frame(
+  summary(lamina_propria_snake_comparisons)
+)
+
+# Display all pairwise comparisons and p-values
+
+cat("\nALL PAIRWISE LAMINA PROPRIA THICKNESS COMPARISONS:\n")
+
+print(
+  lamina_propria_snake_results,
+  row.names = FALSE
+)
+
+# ============================================================
+# 13. IDENTIFY SIGNIFICANT DIFFERENCES BETWEEN SNAKES
+# ============================================================
+
+significant_lamina_propria_snakes <- lamina_propria_snake_results %>%
+  filter(p.value < 0.05)
+
+cat("\nSIGNIFICANT LAMINA PROPRIA THICKNESS DIFFERENCES (p < 0.05):\n")
+
+if (nrow(significant_lamina_propria_snakes) > 0) {
+
+  print(significant_lamina_propria_snakes)
+
+} else {
+
+  cat(
+    "No statistically significant pairwise differences ",
+    "between individual snakes were detected.\n"
+  )
+
+}
+
+# ============================================================
+# 14. EXPORT LAMINA PROPRIA THICKNESS RESULTS
+# ============================================================
+
+write.csv(
+  as.data.frame(lamina_propria_snake_means),
+  "Lamina_Propria_Thickness_Individual_Snake_Means.csv",
+  row.names = FALSE
+)
+
+write.csv(
+  lamina_propria_snake_results,
+  "Lamina_Propria_Thickness_Individual_Snake_Pairwise.csv",
+  row.names = FALSE
+)
+
+write.csv(
+  significant_lamina_propria_snakes,
+  "Lamina_Propria_Thickness_Significant_Snake_Differences.csv",
+  row.names = FALSE
+)
+
+# ============================================================
+# 15. COMPLETION MESSAGE
+# ============================================================
+
+cat(
+  "\nLAMINA PROPRIA THICKNESS ANALYSIS COMPLETE!\n",
+  "Individual snake comparisons completed.\n",
+  "Overall ANOVA p-value calculated.\n",
+  "Tukey pairwise p-values exported.\n"
+)
+# ============================================================
+# 16. SAVE SUMMARY TABLES
 # ============================================================
 
 write.csv(
