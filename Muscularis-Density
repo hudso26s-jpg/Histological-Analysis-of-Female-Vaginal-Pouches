@@ -157,10 +157,10 @@ snake_data$Adjusted_Density <-
 
 
 # ==========================================
-# 6. RAINCLOUD PLOT WITH SNAKE 
+# 6. VIOLIN PLOT WITH SNAKE 
 # ==========================================
 
-raincloud_plot <- ggplot(
+violin_plot <- ggplot(
   snake_data,
   aes(
     x = Anatomical_Region,
@@ -239,23 +239,23 @@ raincloud_plot <- ggplot(
   )
 
 Muscularis# Display graph
-print(raincloud_plot)
+print(violin_plot)
 
 
 # Save high-resolution graph
 ggsave(
   filename = "SVL_Adjusted_Muscularis_Density_Labelled.png",
-  plot = raincloud_plot,
+  plot = violin_plot,
   width = 14,
   height = 9,
   dpi = 300
 )
 
 # ==========================================
-# 7. DISPLAY FINAL RAINCLOUD PLOT
+# 7. DISPLAY FINAL VIOLIN PLOT
 # ==========================================
 
-print(raincloud_plot)
+print(violin_plot)
 
 
 # ==========================================
@@ -264,7 +264,7 @@ print(raincloud_plot)
 
 ggsave(
   filename = "SVL_Adjusted_Muscularis_Density_Raincloud.png",
-  plot = raincloud_plot,
+  plot = violin_plot,
   width = 10,
   height = 7,
   dpi = 300
