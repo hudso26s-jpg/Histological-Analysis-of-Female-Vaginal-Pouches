@@ -197,7 +197,7 @@ p_final <- gheatmap(
 
   # Continuous color gradient representing thickness
   scale_fill_viridis_c(
-    name = "Mucosa thickness",
+    name = "Mucosa thickness(mm)",
     option = "plasma",
     direction = 1,
     na.value = "grey90",
