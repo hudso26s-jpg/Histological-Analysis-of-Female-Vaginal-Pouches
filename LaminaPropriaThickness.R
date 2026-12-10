@@ -1,8 +1,4 @@
 
-# ============================================================
-# LAMINA PROPRIA THICKNESS ANALYSIS
-# 15 SNAKES, 4 ANATOMICAL REGIONS, 3 TECHNICAL MEASUREMENTS
-# ============================================================
 
 # 1. LOAD PACKAGES
 
@@ -11,9 +7,7 @@ library(lme4)
 library(lmerTest)
 library(emmeans)
 
-# ============================================================
-# 2. ENTER DATA
-# ============================================================
+
 
 lamina_data <- tribble(
 
@@ -248,9 +242,7 @@ lamina_data <- tribble(
 
 )
 
-# ============================================================
-# SET FACTOR ORDER
-# ============================================================
+
 
 region_order <- c(
   "Left Lateral",
@@ -270,9 +262,7 @@ lamina_data <- lamina_data %>%
     )
   )
 
-# ============================================================
-# 3. CALCULATE MEAN, SD, AND SE FOR EACH SNAKE AND REGION
-# ============================================================
+
 
 snake_summary <- lamina_data %>%
   group_by(Snake_ID, Anatomical_Region) %>%
@@ -287,9 +277,7 @@ snake_summary <- lamina_data %>%
 
 print(snake_summary)
 
-# ============================================================
-# 4. LINEAR MIXED-EFFECTS MODEL
-# ============================================================
+
 
 # Three technical measurements are averaged within each
 # snake and anatomical region. The snake is the biological unit.
@@ -303,9 +291,7 @@ summary(model)
 
 anova(model)
 
-# ============================================================
-# 5. CALCULATE SVL-ADJUSTED MEANS
-# ============================================================
+
 
 mean_SVL <- mean(snake_summary$SVL)
 
@@ -315,9 +301,7 @@ snake_summary$Adjusted_Mean <-
   snake_summary$Mean -
   SVL_slope * (snake_summary$SVL - mean_SVL)
 
-# ============================================================
-# 6. ONE CONTINUOUS BAR GRAPH: ALL 15 SNAKES
-# ============================================================
+
 
 # Each snake appears once on the x-axis.
 # Four side-by-side bars represent anatomical regions.
@@ -412,10 +396,7 @@ ggsave(
   limitsize = FALSE
 )
 
-# ============================================================
-# 7. MODEL-ESTIMATED ANATOMICAL REGION MEANS
-# WITH 95% CONFIDENCE INTERVALS
-# ============================================================
+
 
 region_means <- emmeans(
   model,
@@ -429,9 +410,7 @@ region_CI <- as.data.frame(
 
 print(region_CI)
 
-# ============================================================
-# 8. TUKEY-ADJUSTED PAIRWISE COMPARISONS
-# ============================================================
+
 
 region_comparisons <- pairs(
   region_means,
@@ -441,10 +420,7 @@ region_comparisons <- pairs(
 print(region_comparisons)
 
 print(confint(region_comparisons))
-# ============================================================
-# 9. INDIVIDUAL SNAKE COMPARISON
-# LAMINA PROPRIA THICKNESS
-# ============================================================
+
 
 # Compare lamina propria thickness between individual snakes,
 # accounting for SVL and anatomical region.
@@ -454,9 +430,7 @@ snake_model <- lm(
   data = snake_summary
 )
 
-# ============================================================
-# 10. OVERALL ANOVA: DIFFERENCES BETWEEN SNAKES
-# ============================================================
+
 
 snake_anova <- drop1(
   snake_model,
@@ -479,9 +453,7 @@ cat(
   "\n"
 )
 
-# ============================================================
-# 11. ADJUSTED MEAN LAMINA PROPRIA THICKNESS FOR EACH SNAKE
-# ============================================================
+
 
 lamina_propria_snake_means <- emmeans(
   snake_model,
@@ -499,9 +471,7 @@ lamina_propria_snake_CI <- confint(
 
 print(lamina_propria_snake_CI)
 
-# ============================================================
-# 12. TUKEY PAIRWISE COMPARISONS BETWEEN SNAKES
-# ============================================================
+
 
 lamina_propria_snake_comparisons <- pairs(
   lamina_propria_snake_means,
@@ -523,9 +493,7 @@ print(
   row.names = FALSE
 )
 
-# ============================================================
-# 13. IDENTIFY SIGNIFICANT DIFFERENCES BETWEEN SNAKES
-# ============================================================
+
 
 significant_lamina_propria_snakes <- lamina_propria_snake_results %>%
   filter(p.value < 0.05)
@@ -545,9 +513,7 @@ if (nrow(significant_lamina_propria_snakes) > 0) {
 
 }
 
-# ============================================================
-# 14. EXPORT LAMINA PROPRIA THICKNESS RESULTS
-# ============================================================
+
 
 write.csv(
   as.data.frame(lamina_propria_snake_means),
@@ -567,9 +533,7 @@ write.csv(
   row.names = FALSE
 )
 
-# ============================================================
-# 15. COMPLETION MESSAGE
-# ============================================================
+
 
 cat(
   "\nLAMINA PROPRIA THICKNESS ANALYSIS COMPLETE!\n",
@@ -577,9 +541,7 @@ cat(
   "Overall ANOVA p-value calculated.\n",
   "Tukey pairwise p-values exported.\n"
 )
-# ============================================================
-# 16. SAVE SUMMARY TABLES
-# ============================================================
+
 
 write.csv(
   snake_summary,
