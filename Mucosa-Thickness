@@ -1,7 +1,3 @@
-# ============================================================
-# MUCOSA THICKNESS ANALYSIS
-# 15 SNAKES, 4 ANATOMICAL REGIONS, 3 TECHNICAL MEASUREMENTS
-# ============================================================
 
 # 1. LOAD PACKAGES
 
@@ -10,9 +6,7 @@ library(lme4)
 library(lmerTest)
 library(emmeans)
 
-# ============================================================
-# 2. ENTER DATA
-# ============================================================
+
 
 mucosa_data <- tribble(
   ~Snake_ID, ~Anatomical_Region, ~SVL, ~Mucosa_Thickness,
@@ -250,10 +244,6 @@ mucosa_data <- mucosa_data %>%
     )
   )
 
-# ============================================================
-# 3. CALCULATE MEAN, SD, AND SE FOR EACH SNAKE AND REGION
-# ============================================================
-
 snake_summary <- mucosa_data %>%
   group_by(Snake_ID, Anatomical_Region) %>%
   summarise(
@@ -267,10 +257,6 @@ snake_summary <- mucosa_data %>%
 
 print(snake_summary)
 
-# ============================================================
-# 4. LINEAR MIXED-EFFECTS MODEL
-# ============================================================
-
 # Three technical measurements are averaged within each
 # snake and anatomical region. The snake is the biological unit.
 
@@ -282,9 +268,6 @@ model <- lmer(
 summary(model)
 anova(model)
 
-# ============================================================
-# 5. CALCULATE SVL-ADJUSTED MEANS
-# ============================================================
 
 mean_SVL <- mean(snake_summary$SVL)
 
@@ -294,9 +277,7 @@ snake_summary$Adjusted_Mean <-
   snake_summary$Mean -
   SVL_slope * (snake_summary$SVL - mean_SVL)
 
-# ============================================================
-# 6. ONE CONTINUOUS BAR GRAPH: ALL 15 SNAKES
-# ============================================================
+
 
 # Each snake appears once on the x-axis.
 # Four side-by-side bars represent anatomical regions.
@@ -385,10 +366,7 @@ ggsave(
   limitsize = FALSE
 )
 
-# ============================================================
-# 7. MODEL-ESTIMATED ANATOMICAL REGION MEANS
-# WITH 95% CONFIDENCE INTERVALS
-# ============================================================
+
 
 region_means <- emmeans(
   model,
@@ -402,9 +380,7 @@ region_CI <- as.data.frame(
 
 print(region_CI)
 
-# ============================================================
-# 8. TUKEY-ADJUSTED PAIRWISE COMPARISONS
-# ============================================================
+
 
 region_comparisons <- pairs(
   region_means,
@@ -415,10 +391,7 @@ print(region_comparisons)
 
 print(confint(region_comparisons))
 
-# ============================================================
-# 9. INDIVIDUAL SNAKE COMPARISON
-# MUCOSA THICKNESS
-# ============================================================
+
 
 # Compare mucosal thickness between individual snakes,
 # accounting for SVL and anatomical region.
@@ -428,9 +401,7 @@ snake_model <- lm(
   data = snake_summary
 )
 
-# ============================================================
-# 10. OVERALL ANOVA: DIFFERENCES BETWEEN SNAKES
-# ============================================================
+
 
 snake_anova <- drop1(
   snake_model,
@@ -453,9 +424,7 @@ cat(
   "\n"
 )
 
-# ============================================================
-# 11. ADJUSTED MEAN MUCOSA THICKNESS FOR EACH SNAKE
-# ============================================================
+
 
 mucosa_snake_means <- emmeans(
   snake_model,
@@ -471,9 +440,7 @@ mucosa_snake_CI <- confint(mucosa_snake_means)
 
 print(mucosa_snake_CI)
 
-# ============================================================
-# 12. TUKEY PAIRWISE COMPARISONS BETWEEN SNAKES
-# ============================================================
+
 
 mucosa_snake_comparisons <- pairs(
   mucosa_snake_means,
@@ -495,9 +462,7 @@ print(
   row.names = FALSE
 )
 
-# ============================================================
-# 13. IDENTIFY SIGNIFICANT DIFFERENCES BETWEEN SNAKES
-# ============================================================
+
 
 significant_mucosa_snakes <- mucosa_snake_results %>%
   filter(p.value < 0.05)
@@ -517,9 +482,7 @@ if (nrow(significant_mucosa_snakes) > 0) {
 
 }
 
-# ============================================================
-# 14. EXPORT MUCOSA THICKNESS RESULTS
-# ============================================================
+
 
 write.csv(
   as.data.frame(mucosa_snake_means),
@@ -539,9 +502,7 @@ write.csv(
   row.names = FALSE
 )
 
-# ============================================================
-# 15. COMPLETION MESSAGE
-# ============================================================
+
 
 cat(
   "\nMUCOSA THICKNESS ANALYSIS COMPLETE!\n",
@@ -550,9 +511,7 @@ cat(
   "Tukey pairwise p-values exported.\n"
 )
 
-# ============================================================
-# 16. SAVE SUMMARY TABLES
-# ============================================================
+
 
 write.csv(
   snake_summary,
