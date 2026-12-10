@@ -185,7 +185,7 @@ p <- ggtree(
 p_final <- gheatmap(
   p,
   trait_data,
-  offset = 0.02,
+  offset = 0.08,
   width = 0.20,
   colnames = TRUE,
   colnames_position = "top",
