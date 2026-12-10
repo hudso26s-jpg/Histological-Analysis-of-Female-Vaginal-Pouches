@@ -1,5 +1,3 @@
-# 1. LOAD PACKAGES
-
 library(tidyverse)
 library(lme4)
 library(lmerTest)
