@@ -218,14 +218,14 @@ print(p_final)
 ggsave(
   "snake_phylogeny_mucosal_thickness.pdf",
   plot = p_final,
-  width = 13,
-  height = 10
+  width = 16,
+  height = 12
 )
 
 ggsave(
   "snake_phylogeny_mucosal_thickness.png",
   plot = p_final,
-  width = 13,
-  height = 10,
+  width = 16,
+  height = 12,
   dpi = 600
 )
