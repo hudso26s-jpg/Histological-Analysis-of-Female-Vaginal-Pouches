@@ -1,17 +1,9 @@
-
-# ==========================================
-# 1. LOAD PACKAGES
-# ==========================================
-
 library(ggplot2)
 library(lme4)
 library(lmerTest)
 library(dplyr)
 
 
-# ==========================================
-# 2. CREATE DATASET
-# ==========================================
 
 snake_data <- data.frame(
 
@@ -54,10 +46,6 @@ snake_data <- data.frame(
 )
 
 
-# ==========================================
-# 3. SET FACTOR ORDER
-# ==========================================
-
 snake_data$Snake_ID <- factor(
   snake_data$Snake_ID,
   levels = c(
@@ -78,10 +66,6 @@ snake_data$Anatomical_Region <- factor(
 )
 
 
-# ==========================================
-# 4. MIXED-EFFECTS MODEL
-# ==========================================
-
 density_model <- lmer(
   Tissue_Density ~ SVL + Anatomical_Region +
     (1 | Snake_ID),
@@ -93,9 +77,6 @@ summary(density_model)
 anova(density_model)
 
 
-# ==========================================
-# 5. ADJUST DENSITY FOR SVL
-# ==========================================
 
 mean_SVL <- mean(snake_data$SVL)
 
@@ -106,10 +87,6 @@ snake_data$Adjusted_Density <-
   SVL_slope * (snake_data$SVL - mean_SVL)
 
 
-# ==========================================
-# 6. CALCULATE MEAN ADJUSTED DENSITY
-#    FOR EACH SNAKE
-# ==========================================
 
 snake_means <- snake_data %>%
   group_by(Snake_ID) %>%
@@ -119,9 +96,7 @@ snake_means <- snake_data %>%
   )
 
 
-# ==========================================
-# 7. TUKEY'S OUTLIER DETECTION
-# ==========================================
+
 
 Q1 <- quantile(
   snake_means$Mean_Adjusted_Density,
@@ -164,9 +139,7 @@ print(
 )
 
 
-# ==========================================
-# 8. ADD OUTLIER INFORMATION TO DATASET
-# ==========================================
+
 
 snake_data <- snake_data %>%
   left_join(
@@ -181,9 +154,7 @@ snake_data$Outlier_Label <- ifelse(
 )
 
 
-# ==========================================
-# 9. CREATE VIOLIN PLOT
-# ==========================================
+
 
 violin_plot <- ggplot(
   snake_data,
@@ -266,16 +237,10 @@ violin_plot <- ggplot(
   )
 
 
-# ==========================================
-# 10. DISPLAY FINAL PLOT
-# ==========================================
 
 print(violin_plot)
 
 
-# ==========================================
-# 11. SAVE HIGH-RESOLUTION GRAPH
-# ==========================================
 
 ggsave(
   filename = "SVL_Adjusted_Tissue_Density_Tukey_Outliers.png",
@@ -286,9 +251,6 @@ ggsave(
 )
 
 
-# ==========================================
-# 12. SAVE OUTLIER RESULTS
-# ==========================================
 
 write.csv(
   snake_means,
