@@ -1,0 +1,231 @@
+
+install.packages("megatrees")
+
+library(megatrees)
+library(ape)
+library(ggtree)
+library(ggplot2)
+library(viridis)
+
+# GitHub RAW file URL
+url <- paste0(
+  "https://raw.githubusercontent.com/macroevolution/",
+  "squamata/main/data/1.tree_inference/mainTrees/",
+  "squamates_Title_Science2024_molecular_constrained.tre"
+)
+
+# Download tree to Desktop
+tree_file <- file.path(
+  "/Users/sagehudson/Desktop",
+  "squamates_Title_Science2024_molecular_constrained.tre"
+)
+
+download.file(
+  url = url,
+  destfile = tree_file,
+  mode = "wb",
+  method = "libcurl"
+)
+
+# Check download
+if (!file.exists(tree_file) || file.info(tree_file)$size == 0) {
+  stop("Tree file was not downloaded. Check the GitHub URL.")
+}
+
+# Read tree
+snakes <- ape::read.tree(tree_file)
+
+cat("Number of tree tips:", length(snakes$tip.label), "\n")
+
+
+#add mucosa thickness data 
+
+dat <- data.frame(
+
+  Species = c(
+    "Boa_constrictor",
+    "Nerodia_fasciata",
+    "Ahaetulla_nasuta",
+    "Pituophis_ruthveni",
+    "Pituophis_melanoleucus",
+    "Dispholidus_typus",
+    "Pantherophis_obsoletus",
+    "Pseudechis_colletti",
+    "Dendroaspis_jamesoni",
+    "Boaedon_fuliginosus",
+    "Limaformosa_crossi",
+    "Bothrops_alteranatus",
+    "Bungarus_candidus",
+    "Crotalus_horridus",
+    "Lampropeltis_triangulum"
+  ),
+
+  Left_Lateral = c(
+    0.1932072251, 0.05664458444, 0.104947642,
+    0.2490155325, 0.141410463, 0.2195987735,
+    0.3250251608, 0.1901829146, 0.3084796943,
+    0.4836103135, 0.4939988318, 0.1106739354,
+    0.1212980828, 0.03061928108, 0.9827002319
+  ),
+
+  Right_Lateral = c(
+    0.1697828918, 0.07119458444, 0.08236797532,
+    0.3248745325, 0.209154463, 0.1959167735,
+    0.1840858274, 0.2115942479, 0.2808840277,
+    0.6659516468, 0.4023844985, 0.128048602,
+    0.1279787495, 0.05157828108, 1.185836232
+  ),
+
+  Cranial = c(
+    0.1694482251, 0.01144458444, 0.123563642,
+    0.2137761991, 0.122456463, 0.1959167735,
+    0.1062041608, 0.2204829146, 0.217143361,
+    0.8976839801, 0.3638221652, 0.09312426869,
+    0.1476920828, 0.01104328108, 1.127541699
+  ),
+
+  Caudal = c(
+    0.1606685585, 0.02511791777, 0.08412364199,
+    0.2682678658, 0.3366561296, 0.1800804402,
+    0.1370588274, 0.2045485812, 0.190974361,
+    0.7953733135, 0.4632818318, 0.146509602,
+    0.1901829146, 0.01610528108, 1.121677565
+  ),
+
+  stringsAsFactors = FALSE
+)
+
+
+
+
+common_species <- intersect(
+  snakes$tip.label,
+  dat$Species
+)
+
+cat("Species shared between datasets:",
+    length(common_species), "\n")
+
+cat("Species in tree but not data:\n")
+print(setdiff(snakes$tip.label, dat$Species))
+
+cat("Species in data but not tree:\n")
+print(setdiff(dat$Species, snakes$tip.label))
+
+if (length(common_species) == 0) {
+  stop("No matching species. Check species names.")
+}
+
+
+# --------------------------------------------------
+# 4. Prune tree and arrange data
+# --------------------------------------------------
+
+pruned_tree <- ape::keep.tip(
+  snakes,
+  common_species
+)
+
+dat_matched <- dat[
+  match(pruned_tree$tip.label, dat$Species),
+  ,
+  drop = FALSE
+]
+
+stopifnot(
+  identical(dat_matched$Species, pruned_tree$tip.label)
+)
+
+
+# Select ONLY the four thickness measurements.
+# Species is excluded from the final heatmap data.
+
+trait_data <- dat_matched[
+  ,
+  c(
+    "Left_Lateral",
+    "Right_Lateral",
+    "Cranial",
+    "Caudal"
+  ),
+  drop = FALSE
+]
+
+# Convert measurements to numeric
+trait_data[] <- lapply(
+  trait_data,
+  as.numeric
+)
+
+# Assign species names as row names
+rownames(trait_data) <- dat_matched$Species
+
+# Confirm alignment
+stopifnot(
+  identical(rownames(trait_data), pruned_tree$tip.label)
+)
+
+# Check data
+str(trait_data)
+
+
+p <- ggtree(
+  pruned_tree,
+  ladderize = TRUE
+) +
+  geom_tiplab(
+    size = 2.5,
+    offset = 0.001
+  ) +
+  theme_tree2()
+
+
+
+
+p_final <- gheatmap(
+  p,
+  trait_data,
+  offset = 0.02,
+  width = 0.20,
+  colnames = TRUE,
+  colnames_position = "top",
+  colnames_angle = 45,
+  colnames_offset_y = 0.5,
+  font.size = 2.5,
+  color = "white"
+) +
+
+  # Continuous color gradient representing thickness
+  scale_fill_viridis_c(
+    name = "Mucosa thickness",
+    option = "plasma",
+    direction = 1,
+    na.value = "grey90",
+    limits = range(
+      unlist(trait_data),
+      na.rm = TRUE
+    ),
+    breaks = scales::pretty_breaks(n = 5)
+  ) +
+
+  theme(
+    legend.position = "right",
+    plot.margin = margin(10, 20, 10, 10)
+  )
+
+print(p_final)
+
+ggsave(
+  "snake_phylogeny_mucosal_thickness.pdf",
+  plot = p_final,
+  width = 13,
+  height = 10
+)
+
+ggsave(
+  "snake_phylogeny_mucosal_thickness.png",
+  plot = p_final,
+  width = 13,
+  height = 10,
+  dpi = 600
+)
