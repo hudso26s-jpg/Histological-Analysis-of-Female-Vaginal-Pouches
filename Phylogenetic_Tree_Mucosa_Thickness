@@ -117,10 +117,6 @@ if (length(common_species) == 0) {
 }
 
 
-# --------------------------------------------------
-# 4. Prune tree and arrange data
-# --------------------------------------------------
-
 pruned_tree <- ape::keep.tip(
   snakes,
   common_species
