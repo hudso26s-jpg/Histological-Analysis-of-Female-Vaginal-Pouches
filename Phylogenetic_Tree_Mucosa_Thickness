@@ -54,7 +54,7 @@ dat <- data.frame(
     "Dendroaspis_jamesoni",
     "Boaedon_fuliginosus",
     "Limaformosa_crossi",
-    "Bothrops_alteranatus",
+    "Bothrops_alteranus",
     "Bungarus_candidus",
     "Crotalus_horridus",
     "Lampropeltis_triangulum"
